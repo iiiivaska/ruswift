@@ -1,0 +1,172 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "РуСвифт",
+  "scopeName": "source.ruswift",
+  "patterns": [
+    {
+      "include": "#комментарии"
+    },
+    {
+      "include": "#строки"
+    },
+    {
+      "include": "#числа"
+    },
+    {
+      "include": "#атрибуты"
+    },
+    {
+      "include": "#директивы"
+    },
+    {
+      "include": "#ключевые"
+    },
+    {
+      "include": "#типы"
+    },
+    {
+      "include": "#вызовы"
+    }
+  ],
+  "repository": {
+    "комментарии": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.ruswift",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.ruswift",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "строки": {
+      "patterns": [
+        {
+          "name": "string.quoted.other.ruswift",
+          "begin": "«",
+          "end": "»",
+          "patterns": [
+            {
+              "include": "#вставка"
+            },
+            {
+              "name": "constant.character.escape.ruswift",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.triple.ruswift",
+          "begin": "\"\"\"",
+          "end": "\"\"\"",
+          "patterns": [
+            {
+              "include": "#вставка"
+            },
+            {
+              "name": "constant.character.escape.ruswift",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.ruswift",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "include": "#вставка"
+            },
+            {
+              "name": "constant.character.escape.ruswift",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "вставка": {
+      "name": "meta.embedded.line.ruswift",
+      "begin": "\\\\\\(",
+      "end": "\\)",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.ruswift"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.ruswift"
+        }
+      },
+      "patterns": [
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "числа": {
+      "patterns": [
+        {
+          "name": "constant.numeric.ruswift",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.ruswift",
+          "match": "\\b0[bo][0-9_]+\\b"
+        },
+        {
+          "name": "constant.numeric.ruswift",
+          "match": "\\b[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][-+]?[0-9]+)?\\b"
+        }
+      ]
+    },
+    "атрибуты": {
+      "name": "storage.modifier.attribute.ruswift",
+      "match": "@[\\p{L}_][\\p{L}\\p{N}_]*"
+    },
+    "директивы": {
+      "name": "keyword.control.directive.ruswift",
+      "match": "#[\\p{L}_][\\p{L}\\p{N}_]*"
+    },
+    "ключевые": {
+      "patterns": [
+        {
+          "name": "keyword.other.declaration.ruswift",
+          "match": "(?<![\\p{L}\\p{N}_.])(группаПриоритета|перечисление|связанныйТип|переменная|расширение|индексатор|структура|псевдоним|перечень|протокол|оператор|функция|импорт|деиниц|макрос|пусть|конст|перем|класс|актор|функ|иниц)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "keyword.control.ruswift",
+          "match": "(?<![\\p{L}\\p{N}_.])(переключить|перебросить|попробовать|продолжить|повторять|умолчание|прервать|насквозь|отложить|перехват|выбрать|вернуть|возврат|бросить|бросает|попытка|случай|защита|делать|иначе|если|пока|для|где|в)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "keyword.other.expression.ruswift",
+          "match": "(?<![\\p{L}\\p{N}_.])(явнаяКопия|асинхронно|вводВывод|некоторый|заимствуя|потребляя|потребить|отбросить|отправляя|используя|сквозной|ссылкой|ожидать|истина|каждый|ничто|супер|любой|асинх|ждать|ложь|как|это|сам|Сам)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "storage.modifier.ruswift",
+          "match": "(?<![\\p{L}\\p{N}_.])(послеУстановки|неизолированно|переопределить|распределённый|распределенный|изолированно|неизменяющий|небезопасный|обязательный|динамический|опциональный|доУстановки|постфиксный|установить|изменяющий|безопасный|префиксный|внутренне|бесхозная|бесхозный|косвенный|инфиксный|получить|публично|приватно|статично|финально|открыто|пакетно|файлово|ленивая|ленивый|удобный|чтение|запись|слабая|слабый)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "variable.language.ruswift",
+          "match": "(?<![\\p{L}\\p{N}_.])(ассоциативность|староеЗначение|новоеЗначение|новоеЗначение|приоритетВыше|приоритетНиже|присваивание|никакая|ошибка|правая|левая)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "support.function.builtin.ruswift",
+          "match": "(?<![\\p{L}\\p{N}_.])(можноИмпортировать|естьВозможность|естьАтрибут|макКаталист|компилятор|средаЦели|симулятор|виндовс|андроид|опенБСД|вижнОС|линукс|фриБСД|свифт|макОС|тВОС|васи|арх|иОС|вОС|ос)(?=\\s*\\()"
+        }
+      ]
+    },
+    "типы": {
+      "name": "entity.name.type.ruswift",
+      "match": "(?<![\\p{L}\\p{N}_])\\p{Lu}[\\p{L}\\p{N}_]*"
+    },
+    "вызовы": {
+      "name": "entity.name.function.ruswift",
+      "match": "(?<![\\p{L}\\p{N}_])[\\p{Ll}_][\\p{L}\\p{N}_]*(?=\\s*\\()"
+    }
+  }
+}

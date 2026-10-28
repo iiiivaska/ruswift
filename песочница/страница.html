@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Песочница РуСвифта</title>
+<style>
+  :root {
+    --фон: #14171c;
+    --панель: #1b1f26;
+    --панель2: #21262f;
+    --край: #2c333f;
+    --текст: #e6e9ef;
+    --тусклый: #8b96a8;
+    --акцент: #ff6b3d;
+    --зелёный: #6bd39a;
+    --синий: #6bb6ff;
+    --жёлтый: #ffd166;
+    --красный: #ff7b72;
+    --сирень: #c792ea;
+    --моно: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --фон: #f7f8fa; --панель: #ffffff; --панель2: #f0f2f5; --край: #dfe3ea;
+      --текст: #1a1d23; --тусклый: #6b7280; --акцент: #d94f1f;
+      --зелёный: #1a7f4b; --синий: #1f6feb; --жёлтый: #9a6700; --красный: #cf222e; --сирень: #8250df;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--фон); color: var(--текст);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+    background: var(--панель); border-bottom: 1px solid var(--край); flex: none;
+  }
+  .лого { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .лого span { color: var(--акцент); }
+  .версия { color: var(--тусклый); font-size: 12px; }
+  .растяжка { flex: 1; }
+  button, select {
+    font: inherit; font-size: 13px; color: var(--текст); background: var(--панель2);
+    border: 1px solid var(--край); border-radius: 7px; padding: 6px 12px; cursor: pointer;
+  }
+  button:hover, select:hover { border-color: var(--тусклый); }
+  button.главная {
+    background: var(--акцент); border-color: var(--акцент); color: #fff; font-weight: 600;
+  }
+  button.главная:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .5; cursor: default; }
+  kbd {
+    font: 11px var(--моно); background: rgba(127,127,127,.18);
+    border-radius: 4px; padding: 1px 5px; margin-left: 6px;
+  }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--край); min-height: 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+  .колонка { background: var(--фон); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .шапка {
+    display: flex; align-items: center; gap: 2px; padding: 6px 10px;
+    background: var(--панель); border-bottom: 1px solid var(--край); flex: none;
+  }
+  .шапка .подпись { color: var(--тусклый); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .вкладка {
+    background: none; border: none; border-radius: 6px; padding: 4px 10px; font-size: 13px; color: var(--тусклый);
+  }
+  .вкладка[data-активна] { background: var(--панель2); color: var(--текст); }
+
+  /* — редактор — */
+  .редактор { position: relative; flex: 1; overflow: auto; background: var(--фон); }
+  .редактор pre, .редактор textarea {
+    margin: 0; padding: 12px 12px 12px 56px; font: 13.5px/1.55 var(--моно);
+    white-space: pre; word-wrap: normal; tab-size: 4; border: 0;
+  }
+  .редактор pre { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .редактор textarea {
+    position: absolute; inset: 0; width: 100%; height: 100%; resize: none; outline: none;
+    background: transparent; color: transparent; caret-color: var(--акцент); overflow: auto;
+  }
+  .номера {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 44px; padding: 12px 8px 12px 0;
+    text-align: right; color: var(--тусклый); opacity: .5; font: 13.5px/1.55 var(--моно);
+    pointer-events: none; user-select: none; border-right: 1px solid var(--край);
+    white-space: pre; font-variant-numeric: tabular-nums;
+  }
+  /* подсветка */
+  .кс { color: var(--сирень); }
+  .тип { color: var(--синий); }
+  .стр { color: var(--зелёный); }
+  .чис { color: var(--жёлтый); }
+  .ком { color: var(--тусклый); font-style: italic; }
+  .атр { color: var(--акцент); }
+  .фн  { color: var(--текст); }
+
+  .вывод {
+    flex: 1; margin: 0; padding: 12px; overflow: auto; font: 13px/1.55 var(--моно);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .вывод .плохо { color: var(--красный); }
+  .вывод .пусто { color: var(--тусклый); font-style: italic; }
+  .статус {
+    flex: none; padding: 6px 12px; font-size: 12px; color: var(--тусклый);
+    background: var(--панель); border-top: 1px solid var(--край);
+    display: flex; gap: 12px; align-items: center;
+  }
+  .точка { width: 8px; height: 8px; border-radius: 50%; background: var(--тусклый); }
+  .точка.ок { background: var(--зелёный); }
+  .точка.беда { background: var(--красный); }
+  .точка.ждём { background: var(--жёлтый); animation: пульс 1s infinite; }
+  @keyframes пульс { 50% { opacity: .3; } }
+
+  table.словарь { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.словарь td { padding: 3px 10px; border-bottom: 1px solid var(--край); }
+  table.словарь td:first-child { font-family: var(--моно); color: var(--сирень); white-space: nowrap; }
+  table.словарь td:last-child { font-family: var(--моно); color: var(--тусклый); }
+  .поиск {
+    width: 100%; padding: 8px 12px; font: inherit; background: var(--панель2);
+    color: var(--текст); border: 0; border-bottom: 1px solid var(--край); outline: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="лого">Ру<span>Свифт</span></div>
+  <div class="версия" id="версия"></div>
+  <div class="растяжка"></div>
+  <select id="примеры" title="Примеры программ"><option>примеры…</option></select>
+  <button id="кнопкаОчистить">Очистить</button>
+  <button class="главная" id="кнопкаЗапуск">Запустить<kbd>⌘⏎</kbd></button>
+</header>
+
+<main>
+  <section class="колонка">
+    <div class="шапка"><span class="подпись">программа.рсв</span></div>
+    <div class="редактор">
+      <div class="номера" id="номера">1</div>
+      <pre aria-hidden="true"><code id="подсветка"></code></pre>
+      <textarea id="ввод" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    </div>
+  </section>
+
+  <section class="колонка">
+    <div class="шапка">
+      <button class="вкладка" data-вкладка="вывод" data-активна>Вывод</button>
+      <button class="вкладка" data-вкладка="свифт">Swift</button>
+      <button class="вкладка" data-вкладка="словарь">Словарь</button>
+      <div class="растяжка"></div>
+      <span class="подпись" id="подсказка">⌘⏎ — запуск</span>
+    </div>
+    <div class="вывод" id="панельВывод"><span class="пусто">Нажмите «Запустить».</span></div>
+    <pre class="вывод" id="панельСвифт" hidden></pre>
+    <div id="панельСловарь" hidden style="display:flex;flex-direction:column;min-height:0;flex:1">
+      <input class="поиск" id="поискСлов" placeholder="поиск по словарю…">
+      <div class="вывод" style="padding:0"><table class="словарь" id="таблицаСлов"></table></div>
+    </div>
+    <div class="статус">
+      <span class="точка" id="точка"></span>
+      <span id="состояние">готов</span>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (с) => document.querySelector(с);
+const ввод = $('#ввод'), подсветка = $('#подсветка'), номера = $('#номера');
+let словарь = { ключевые: {}, атрибуты: {}, директивы: {}, члены: {}, модули: {} };
+let ключевыеНабор = new Set();
+
+const НАЧАЛЬНЫЙ = `// Первая программа на РуСвифте
+
+функция приветствие(кому: Строка) -> Строка {
+    вернуть «Привет, \\(кому)!»
+}
+
+пусть имена = [«мир», «Свифт», «Россия»]
+для имя в имена {
+    печать(приветствие(кому: имя))
+}
+
+// коллекции по-русски
+пусть числа = [5, 3, 9, 1, 7]
+печать(«отсортированные:», числа.отсортированный)
+печать(«сумма:», числа.сумма, «максимум:», числа.максимум ?? 0)
+
+структура Точка {
+    пусть х: Дробное
+    пусть у: Дробное
+    перем длина: Дробное { (х*х + у*у).кореньКвадратный }
+}
+
+пусть т = Точка(х: 3, у: 4)
+печать(«длина вектора:», т.длина)
+`;
+
+// ————— подсветка —————
+const ОБРАЗЕЦ = /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|(«[^»\n]*»)|("""[\s\S]*?"""|"(?:\\.|[^"\\\n])*")|([@#][\p{L}_][\p{L}\p{N}_]*)|([\p{L}_][\p{L}\p{N}_]*)|(\d[\d_]*(?:\.\d[\d_]*)?)/gu;
+
+function экран(т) {
+  return т.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function подсветить(текст) {
+  let итог = '', последний = 0;
+  for (const м of текст.matchAll(ОБРАЗЕЦ)) {
+    итог += экран(текст.slice(последний, м.index));
+    последний = м.index + м[0].length;
+    const [всё, комЛ, комБ, ёлка, стр, спец, имя, чис] = м;
+    if (комЛ || комБ) итог += `<span class="ком">${экран(всё)}</span>`;
+    else if (ёлка || стр) итог += `<span class="стр">${экран(всё)}</span>`;
+    else if (спец) итог += `<span class="атр">${экран(всё)}</span>`;
+    else if (чис) итог += `<span class="чис">${экран(всё)}</span>`;
+    else if (имя) {
+      const класс = ключевыеНабор.has(имя) ? 'кс'
+        : /^\p{Lu}/u.test(имя) ? 'тип' : 'фн';
+      итог += `<span class="${класс}">${экран(всё)}</span>`;
+    } else итог += экран(всё);
+  }
+  итог += экран(текст.slice(последний));
+  return итог + '\n';
+}
+
+function обновить() {
+  const текст = ввод.value;
+  подсветка.innerHTML = подсветить(текст);
+  const строк = текст.split('\n').length;
+  номера.textContent = Array.from({ length: строк }, (_, i) => i + 1).join('\n');
+  сохранить();
+}
+
+ввод.addEventListener('input', обновить);
+ввод.addEventListener('scroll', () => {
+  подсветка.parentElement.scrollTop = ввод.scrollTop;
+  подсветка.parentElement.scrollLeft = ввод.scrollLeft;
+  номера.style.transform = `translateY(${-ввод.scrollTop}px)`;
+});
+
+ввод.addEventListener('keydown', (е) => {
+  if ((е.metaKey || е.ctrlKey) && е.key === 'Enter') { е.preventDefault(); запустить(); return; }
+  if (е.key === 'Tab') {
+    е.preventDefault();
+    вставить('    ');
+  }
+  // «ёлочки» по Alt+< и автопарность
+  if (е.key === '«') { е.preventDefault(); вставить('«»', 1); }
+});
+
+function вставить(текст, сдвигНазад = 0) {
+  const н = ввод.selectionStart, к = ввод.selectionEnd;
+  ввод.value = ввод.value.slice(0, н) + текст + ввод.value.slice(к);
+  ввод.selectionStart = ввод.selectionEnd = н + текст.length - сдвигНазад;
+  обновить();
+}
+
+// ————— запуск —————
+async function запустить() {
+  const кнопка = $('#кнопкаЗапуск');
+  кнопка.disabled = true;
+  состояние('ждём', 'компилирую…');
+  переключить('вывод');
+  const начало = performance.now();
+  try {
+    const ответ = await fetch('/выполнить', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ код: ввод.value }),
+    });
+    const итог = await ответ.json();
+    const панель = $('#панельВывод');
+    панель.textContent = '';
+    if (итог.вывод) панель.append(итог.вывод);
+    if (итог.ошибки) {
+      const блок = document.createElement('span');
+      блок.className = 'плохо';
+      блок.textContent = (итог.вывод ? '\n' : '') + итог.ошибки;
+      панель.append(блок);
+    }
+    if (!итог.вывод && !итог.ошибки) {
+      панель.innerHTML = '<span class="пусто">программа отработала молча</span>';
+    }
+    $('#панельСвифт').textContent = итог.свифт || '';
+    const мс = Math.round(performance.now() - начало);
+    состояние(итог.успех ? 'ок' : 'беда', итог.успех ? `готово за ${мс} мс` : `ошибки · ${мс} мс`);
+  } catch (е) {
+    состояние('беда', 'сервер не отвечает: ' + е.message);
+  } finally {
+    кнопка.disabled = false;
+  }
+}
+
+function состояние(вид, текст) {
+  $('#точка').className = 'точка ' + вид;
+  $('#состояние').textContent = текст;
+}
+
+// ————— вкладки —————
+function переключить(имя) {
+  for (const в of document.querySelectorAll('.вкладка')) {
+    в.toggleAttribute('data-активна', в.dataset.вкладка === имя);
+  }
+  $('#панельВывод').hidden = имя !== 'вывод';
+  $('#панельСвифт').hidden = имя !== 'свифт';
+  $('#панельСловарь').hidden = имя !== 'словарь';
+  $('#панельСловарь').style.display = имя === 'словарь' ? 'flex' : 'none';
+  if (имя === 'свифт') обновитьСвифт();
+}
+for (const в of document.querySelectorAll('.вкладка')) {
+  в.addEventListener('click', () => переключить(в.dataset.вкладка));
+}
+
+async function обновитьСвифт() {
+  const ответ = await fetch('/перевести', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ код: ввод.value }),
+  });
+  const { свифт, ошибки } = await ответ.json();
+  $('#панельСвифт').textContent = ошибки ? 'ошибка разбора: ' + ошибки : свифт;
+}
+
+// ————— словарь —————
+function нарисоватьСловарь(фильтр = '') {
+  const таблица = $('#таблицаСлов');
+  таблица.innerHTML = '';
+  const разделы = [
+    ['', словарь.ключевые], ['@', словарь.атрибуты], ['#', словарь.директивы],
+    ['.', словарь.члены], ['', словарь.модули],
+  ];
+  const ф = фильтр.toLowerCase();
+  for (const [префикс, таб] of разделы) {
+    for (const [рус, англ] of Object.entries(таб || {})) {
+      const имя = префикс + рус;
+      if (ф && !имя.toLowerCase().includes(ф) && !англ.toLowerCase().includes(ф)) continue;
+      const ряд = таблица.insertRow();
+      ряд.insertCell().textContent = имя;
+      ряд.insertCell().textContent = англ;
+    }
+  }
+}
+$('#поискСлов').addEventListener('input', (е) => нарисоватьСловарь(е.target.value));
+
+// ————— память и примеры —————
+function сохранить() {
+  try { localStorage.setItem('руссвифт.код', ввод.value); } catch {}
+}
+function восстановить() {
+  try { return localStorage.getItem('руссвифт.код'); } catch { return null; }
+}
+
+$('#кнопкаЗапуск').addEventListener('click', запустить);
+$('#кнопкаОчистить').addEventListener('click', () => {
+  ввод.value = НАЧАЛЬНЫЙ; обновить(); ввод.focus();
+});
+
+(async () => {
+  ввод.value = восстановить() || НАЧАЛЬНЫЙ;
+  обновить();
+  try {
+    const данные = await (await fetch('/данные')).json();
+    словарь = данные.словарь;
+    ключевыеНабор = new Set(Object.keys(словарь.ключевые));
+    $('#версия').textContent = 'версия ' + данные.версия;
+    нарисоватьСловарь();
+    обновить();
+    const выбор = $('#примеры');
+    выбор.innerHTML = '<option value="">примеры…</option>';
+    for (const п of данные.примеры) {
+      const о = document.createElement('option');
+      о.value = п.код; о.textContent = п.название;
+      выбор.append(о);
+    }
+    выбор.addEventListener('change', () => {
+      if (!выбор.value) return;
+      ввод.value = выбор.value; обновить(); запустить();
+    });
+  } catch (е) {
+    состояние('беда', 'не удалось получить данные с сервера');
+  }
+  ввод.focus();
+})();
+</script>
+</body>
+</html>

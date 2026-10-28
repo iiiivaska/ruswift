@@ -1,0 +1,43 @@
+{
+  "name": "ruswift",
+  "displayName": "РуСвифт",
+  "description": "Подсветка и запуск программ на РуСвифте — Swift по-русски.",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ruswift",
+        "aliases": [
+          "РуСвифт",
+          "RuSwift"
+        ],
+        "extensions": [
+          ".рсв",
+          ".руссвифт",
+          ".ruswift",
+          ".rsw"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ruswift",
+        "scopeName": "source.ruswift",
+        "path": "./syntaxes/ruswift.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "ruswift",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

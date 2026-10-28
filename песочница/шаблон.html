@@ -1,0 +1,512 @@
+<title>РуСвифт</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --бумага: #FBF7F1;
+    --бумага2: #F3EDE3;
+    --чернила: #241C15;
+    --приглушённый: #7C6E60;
+    --край: #E2D7C7;
+    --акцент: #C4401C;
+    --акцент-тихий: #F0DDD4;
+
+    --кс: #8C3A6B;
+    --тип: #1F5C8C;
+    --стр: #43703A;
+    --чис: #98620A;
+    --ком: #948779;
+    --атр: #B4551F;
+
+    --шрифт-текст: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --шрифт-заголовок: "PT Serif", Georgia, "Times New Roman", serif;
+    --шрифт-код: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --строка: 1.65;
+    --размер-кода: 13.5px;
+  }
+  :root:not([data-theme="light"]) {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --бумага: #16120E;
+      --бумага2: #1E1914;
+      --чернила: #F2EAE0;
+      --приглушённый: #9C8D7E;
+      --край: #302720;
+      --акцент: #EE6A40;
+      --акцент-тихий: #3A241B;
+
+      --кс: #DB93C4;
+      --тип: #85B9E8;
+      --стр: #9BC983;
+      --чис: #E3B76B;
+      --ком: #7B7066;
+      --атр: #EE9B6A;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --бумага: #16120E;
+    --бумага2: #1E1914;
+    --чернила: #F2EAE0;
+    --приглушённый: #9C8D7E;
+    --край: #302720;
+    --акцент: #EE6A40;
+    --акцент-тихий: #3A241B;
+
+    --кс: #DB93C4;
+    --тип: #85B9E8;
+    --стр: #9BC983;
+    --чис: #E3B76B;
+    --ком: #7B7066;
+    --атр: #EE9B6A;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--бумага);
+    color: var(--чернила);
+    font-family: var(--шрифт-текст);
+    font-size: 16px;
+    line-height: var(--строка);
+    -webkit-font-smoothing: antialiased;
+  }
+  .полоса { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* ————— шапка ————— */
+  header.верх {
+    border-bottom: 1px solid var(--край);
+    background: var(--бумага);
+  }
+  .верх .полоса {
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+    padding-top: 22px; padding-bottom: 22px;
+  }
+  .знак {
+    font-family: var(--шрифт-заголовок);
+    font-weight: 700; font-size: 30px; letter-spacing: -0.015em; line-height: 1;
+  }
+  .знак b { color: var(--акцент); font-weight: 700; }
+  .тезис { color: var(--приглушённый); font-size: 15px; flex: 1; min-width: 260px; }
+  .версия {
+    font-family: var(--шрифт-код); font-size: 12px; color: var(--приглушённый);
+    border: 1px solid var(--край); border-radius: 999px; padding: 3px 10px;
+  }
+
+  /* ————— общий ритм ————— */
+  section { padding: 52px 0; border-bottom: 1px solid var(--край); }
+  section:last-of-type { border-bottom: 0; }
+  h2 {
+    font-family: var(--шрифт-заголовок); font-weight: 700;
+    font-size: 27px; line-height: 1.25; margin: 0 0 6px; text-wrap: balance;
+  }
+  .подзаголовок { color: var(--приглушённый); margin: 0 0 26px; max-width: 62ch; }
+  .надпись {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--приглушённый); font-weight: 600;
+  }
+
+  /* ————— подстрочник ————— */
+  .примеры { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .чип {
+    font: 500 13px/1 var(--шрифт-текст); color: var(--приглушённый);
+    background: transparent; border: 1px solid var(--край); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; transition: color .15s, border-color .15s, background .15s;
+  }
+  .чип:hover { color: var(--чернила); border-color: var(--приглушённый); }
+  .чип[data-выбран] { color: var(--акцент); border-color: var(--акцент); background: var(--акцент-тихий); }
+  .чип:focus-visible { outline: 2px solid var(--акцент); outline-offset: 2px; }
+
+  .подстрочник {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--край); border-radius: 3px; overflow: hidden;
+    background: var(--бумага2);
+  }
+  .столбец { display: flex; flex-direction: column; min-width: 0; background: var(--бумага); }
+  .столбец + .столбец { border-left: 1px solid var(--край); }
+  .столбец > .шапочка {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px; border-bottom: 1px solid var(--край); background: var(--бумага2);
+  }
+  .поле { position: relative; height: 430px; overflow: hidden; }
+  .поле pre, .поле textarea {
+    position: absolute; inset: 0; margin: 0;
+    padding: 14px 14px 14px 52px;
+    font: 400 var(--размер-кода)/var(--строка) var(--шрифт-код);
+    white-space: pre; tab-size: 4; border: 0;
+  }
+  .поле pre { pointer-events: none; overflow: auto; scrollbar-width: none; }
+  .поле pre::-webkit-scrollbar { display: none; }
+  .поле textarea {
+    width: 100%; height: 100%; resize: none; outline: none; overflow: auto;
+    background: transparent; color: transparent; caret-color: var(--акцент);
+  }
+  .поле textarea:focus-visible { box-shadow: inset 0 0 0 2px var(--акцент-тихий); }
+  .строки {
+    position: absolute; left: 0; top: 0; padding: 14px 10px 14px 0; width: 40px;
+    text-align: right; font: 400 var(--размер-кода)/var(--строка) var(--шрифт-код);
+    color: var(--приглушённый); opacity: .45; pointer-events: none; user-select: none;
+    border-right: 1px solid var(--край);
+    white-space: pre; font-variant-numeric: tabular-nums;
+  }
+  .кс { color: var(--кс); }
+  .тип { color: var(--тип); }
+  .стр { color: var(--стр); }
+  .чис { color: var(--чис); }
+  .ком { color: var(--ком); font-style: italic; }
+  .атр { color: var(--атр); }
+
+  .сноска {
+    margin-top: 12px; color: var(--приглушённый); font-size: 14px;
+    display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;
+  }
+  .сноска code { font-family: var(--шрифт-код); font-size: 12.5px; color: var(--чернила); }
+
+  /* ————— словарь ————— */
+  .поиск-строка { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  input.поиск {
+    font: 400 15px var(--шрифт-текст); color: var(--чернила);
+    background: var(--бумага2); border: 1px solid var(--край); border-radius: 3px;
+    padding: 9px 13px; min-width: 260px; flex: 1; outline: none;
+  }
+  input.поиск:focus { border-color: var(--акцент); }
+  .счётчик { color: var(--приглушённый); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .словарь {
+    columns: 3; column-gap: 28px; column-rule: 1px solid var(--край);
+  }
+  @media (max-width: 900px) { .словарь { columns: 2; } }
+  @media (max-width: 560px) { .словарь { columns: 1; } }
+  .пара {
+    break-inside: avoid; display: flex; align-items: baseline; gap: 10px;
+    padding: 4px 0; font-family: var(--шрифт-код); font-size: 13px;
+  }
+  .пара .рус { color: var(--кс); }
+  .пара .нить { flex: 1; border-bottom: 1px dotted var(--край); min-width: 12px; }
+  .пара .англ { color: var(--приглушённый); }
+  .пара[data-раздел="тип"] .рус { color: var(--тип); }
+  .пара[data-раздел="атрибут"] .рус { color: var(--атр); }
+
+  /* ————— устройство ————— */
+  .шаги { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 780px) { .шаги { grid-template-columns: 1fr; } }
+  .шаг { display: flex; flex-direction: column; gap: 8px; }
+  .шаг .номер {
+    font-family: var(--шрифт-заголовок); font-size: 15px; color: var(--акцент);
+    border-bottom: 1px solid var(--акцент); padding-bottom: 6px; margin-bottom: 4px;
+  }
+  .шаг h3 { font-family: var(--шрифт-заголовок); font-size: 19px; margin: 0; font-weight: 700; }
+  .шаг p { margin: 0; color: var(--приглушённый); font-size: 15px; }
+  .шаг code { font-family: var(--шрифт-код); font-size: 12.5px; color: var(--чернила); }
+
+  /* ————— команды ————— */
+  .терминал {
+    background: var(--бумага2); border: 1px solid var(--край); border-radius: 3px;
+    padding: 18px 20px; overflow-x: auto;
+    font-family: var(--шрифт-код); font-size: 13px; line-height: 1.9;
+  }
+  .терминал .знакРубля { color: var(--акцент); user-select: none; }
+  .терминал .комм { color: var(--приглушённый); }
+  .две { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: start; }
+  @media (max-width: 820px) { .две { grid-template-columns: 1fr; } }
+  .список { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .список li { display: flex; gap: 12px; align-items: baseline; }
+  .список .метка {
+    font-family: var(--шрифт-код); font-size: 12.5px; color: var(--акцент);
+    white-space: nowrap; min-width: 96px;
+  }
+  .список span:last-child { color: var(--приглушённый); font-size: 15px; }
+
+  footer { padding: 34px 0 56px; color: var(--приглушённый); font-size: 14px; }
+  footer p { margin: 0 0 6px; max-width: 68ch; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="верх">
+  <div class="полоса">
+    <div class="знак">Ру<b>Свифт</b></div>
+    <div class="тезис">Swift, на котором пишут по-русски. Тот же компилятор, те же типы, та же скорость — русские только слова.</div>
+    <div class="версия">версия <span id="версия">1.0</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="полоса">
+    <h2>Подстрочник</h2>
+    <p class="подзаголовок">
+      Слева — программа на РуСвифте, справа — Swift, который получает компилятор.
+      Перевод идёт по словам и никогда не сдвигает строки: седьмая строка слева —
+      это ровно седьмая строка справа. Левую половину можно править прямо здесь.
+    </p>
+
+    <div class="примеры" id="примеры"></div>
+
+    <div class="подстрочник">
+      <div class="столбец">
+        <div class="шапочка">
+          <span class="надпись">программа.рсв</span>
+          <span class="надпись" id="счётчикСтрок"></span>
+        </div>
+        <div class="поле">
+          <div class="строки" id="строкиСлева"></div>
+          <pre aria-hidden="true"><code id="подсветкаСлева"></code></pre>
+          <textarea id="ввод" spellcheck="false" autocomplete="off" autocapitalize="off"
+                    aria-label="Исходник на РуСвифте"></textarea>
+        </div>
+      </div>
+      <div class="столбец">
+        <div class="шапочка">
+          <span class="надпись">то же на Swift</span>
+          <span class="надпись">генерируется на лету</span>
+        </div>
+        <div class="поле">
+          <div class="строки" id="строкиСправа"></div>
+          <pre id="прокруткаСправа"><code id="выводСправа"></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="сноска">
+      <span>Здесь работает настоящий транслятор языка — тот же файл, что и в командной строке.</span>
+      <span>Компиляция и запуск — уже у вас на машине: <code>руссвифт запустить программа.рсв</code>.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="полоса">
+    <h2>Словарь</h2>
+    <p class="подзаголовок">
+      Всё, что переводится на уровне синтаксиса. Имена стандартной библиотеки
+      (<code style="font-family:var(--шрифт-код);font-size:13px">количество</code>,
+      <code style="font-family:var(--шрифт-код);font-size:13px">отсортированный</code>,
+      <code style="font-family:var(--шрифт-код);font-size:13px">кореньКвадратный</code>)
+      живут не здесь, а в прелюдии — обычном Swift-коде на 400 с лишним имён.
+    </p>
+    <div class="поиск-строка">
+      <input class="поиск" id="поиск" type="search" placeholder="искать: цикл, ошибка, guard, @main…" aria-label="Поиск по словарю">
+      <span class="счётчик" id="счётчикСлов"></span>
+    </div>
+    <div class="словарь" id="словарь"></div>
+  </div>
+</section>
+
+<section>
+  <div class="полоса">
+    <h2>Как это устроено</h2>
+    <p class="подзаголовок">Три части — и ни одна из них не притворяется компилятором.</p>
+    <div class="шаги">
+      <div class="шаг">
+        <div class="номер">01 — перевод</div>
+        <h3>Слова, а не смысл</h3>
+        <p>Лексер разбирает исходник на токены и меняет только ключевые слова.
+           Строки, комментарии и чужие имена он не трогает; число строк остаётся
+           тем же, поэтому ошибки указывают точно в ваш файл.</p>
+      </div>
+      <div class="шаг">
+        <div class="номер">02 — прелюдия</div>
+        <h3>Русские имена библиотеки</h3>
+        <p>Обычный Swift-код: <code>typealias Строка = String</code>,
+           <code>extension Array { var количество: Целое { count } }</code>.
+           Собирается один раз в модуль и подключается за доли секунды.</p>
+      </div>
+      <div class="шаг">
+        <div class="номер">03 — ошибки</div>
+        <h3>Компилятор говорит по-русски</h3>
+        <p>Директива <code>#sourceLocation</code> возвращает диагностику в координаты
+           русского файла, а сообщения переводятся:
+           <em>«имя „длина“ не найдено»</em> вместо <em>cannot find in scope</em>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="полоса">
+    <h2>Запустить у себя</h2>
+    <p class="подзаголовок">Нужны Xcode (или Swift toolchain) и Node.js. Дальше — одна команда.</p>
+    <div class="две">
+      <div class="терминал">
+<span class="знакРубля">$</span> руссвифт прелюдия          <span class="комм"># собрать библиотеку, один раз</span>
+<span class="знакРубля">$</span> руссвифт запустить привет.рсв
+Привет, мир!
+
+<span class="знакРубля">$</span> руссвифт -к 'печать((1...10).свернуть(0, +))'
+55
+
+<span class="знакРубля">$</span> руссвифт песочница        <span class="комм"># редактор с запуском в браузере</span>
+<span class="знакРубля">$</span> руссвифт обратно Чужое.swift  <span class="комм"># Swift → РуСвифт</span>
+      </div>
+      <ul class="список">
+        <li><span class="метка">запустить</span><span>собрать и выполнить программу</span></li>
+        <li><span class="метка">собрать</span><span>получить исполняемый файл</span></li>
+        <li><span class="метка">перевести</span><span>отдать готовый Swift — хоть в Xcode-проект</span></li>
+        <li><span class="метка">обратно</span><span>перевести чужой Swift на русский</span></li>
+        <li><span class="метка">диалог</span><span>построчный ввод, как в интерпретаторе</span></li>
+        <li><span class="метка">слова</span><span>искать по словарю языка из терминала</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="полоса">
+    <p><strong>Важное свойство:</strong> РуСвифт — надмножество Swift. Английские
+       ключевые слова просто не находятся в словаре и проходят насквозь, поэтому
+       обычный Swift-код остаётся правильным, а переводить проект можно постепенно.</p>
+    <p>На этой странице код только переводится: запуск требует компилятора Swift и живёт в командной строке.</p>
+  </div>
+</footer>
+
+<script>
+/*—————————— встроенный транслятор ——————————*/
+/*ТРАНСЛЯТОР*/
+/*—————————— примеры ——————————*/
+const ПРИМЕРЫ = /*ПРИМЕРЫ*/;
+
+const $ = (с) => document.getElementById(с);
+const ввод = $('ввод');
+
+const СЛОВА_РУС = new Set(Object.keys(КЛЮЧЕВЫЕ_СЛОВА));
+const СЛОВА_SWIFT = new Set(Object.values(КЛЮЧЕВЫЕ_СЛОВА));
+
+const ОБРАЗЕЦ = /(\/\/[^\n]*)|(\/\*[\s\S]*?\*\/)|(«[^»\n]*»)|("""[\s\S]*?"""|"(?:\\.|[^"\\\n])*")|([@#][\p{L}_][\p{L}\p{N}_]*)|([\p{L}_][\p{L}\p{N}_]*)|(\d[\d_]*(?:\.\d[\d_]*)?)/gu;
+
+function экран(т) {
+  return т.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function подсветить(текст, ключевые) {
+  let итог = '', хвост = 0;
+  for (const м of текст.matchAll(ОБРАЗЕЦ)) {
+    итог += экран(текст.slice(хвост, м.index));
+    хвост = м.index + м[0].length;
+    const [всё, комЛ, комБ, ёлка, стр, спец, имя, чис] = м;
+    if (комЛ || комБ) итог += '<span class="ком">' + экран(всё) + '</span>';
+    else if (ёлка || стр) итог += '<span class="стр">' + экран(всё) + '</span>';
+    else if (спец) итог += '<span class="атр">' + экран(всё) + '</span>';
+    else if (чис) итог += '<span class="чис">' + экран(всё) + '</span>';
+    else if (имя) {
+      const класс = ключевые.has(имя) ? 'кс' : /^\p{Lu}/u.test(имя) ? 'тип' : '';
+      итог += класс ? '<span class="' + класс + '">' + экран(всё) + '</span>' : экран(всё);
+    } else итог += экран(всё);
+  }
+  return итог + экран(текст.slice(хвост));
+}
+
+function номера(сколько) {
+  let т = '';
+  for (let i = 1; i <= сколько; i++) т += i + '\n';
+  return т;
+}
+
+function обновить() {
+  const текст = ввод.value;
+  const строк = текст.split('\n').length;
+  $('подсветкаСлева').innerHTML = подсветить(текст, СЛОВА_РУС) + '\n';
+  $('строкиСлева').textContent = номера(строк);
+  $('счётчикСтрок').textContent = строк + (строк % 10 === 1 && строк % 100 !== 11 ? ' строка' : ' строк');
+
+  let свифт = '';
+  try {
+    свифт = перевести(текст).свифт;
+  } catch (е) {
+    свифт = '// не разобралось: ' + (е && е.message ? е.message : е) +
+      (е && е.строка ? '\n// строка ' + е.строка : '');
+  }
+  $('выводСправа').innerHTML = подсветить(свифт, СЛОВА_SWIFT) + '\n';
+  $('строкиСправа').textContent = номера(свифт.split('\n').length);
+}
+
+/* синхронная прокрутка: строки совпадают, значит и полосы должны */
+function связатьПрокрутку() {
+  const левое = ввод;
+  const левыйСлой = $('подсветкаСлева').parentElement;
+  const правое = $('прокруткаСправа');
+  let занято = false;
+  const перенести = (откуда, кудаСписок) => {
+    if (занято) return;
+    занято = true;
+    for (const куда of кудаСписок) {
+      куда.scrollTop = откуда.scrollTop;
+      куда.scrollLeft = откуда.scrollLeft;
+    }
+    $('строкиСлева').style.transform = 'translateY(' + -левое.scrollTop + 'px)';
+    $('строкиСправа').style.transform = 'translateY(' + -правое.scrollTop + 'px)';
+    занято = false;
+  };
+  левое.addEventListener('scroll', () => перенести(левое, [левыйСлой, правое]));
+  правое.addEventListener('scroll', () => перенести(правое, [левое, левыйСлой]));
+}
+
+ввод.addEventListener('input', обновить);
+ввод.addEventListener('keydown', (е) => {
+  if (е.key === 'Tab') {
+    е.preventDefault();
+    const н = ввод.selectionStart, к = ввод.selectionEnd;
+    ввод.value = ввод.value.slice(0, н) + '    ' + ввод.value.slice(к);
+    ввод.selectionStart = ввод.selectionEnd = н + 4;
+    обновить();
+  }
+});
+
+/*—————————— примеры ——————————*/
+const полкаПримеров = $('примеры');
+ПРИМЕРЫ.forEach((п, i) => {
+  const кнопка = document.createElement('button');
+  кнопка.className = 'чип';
+  кнопка.type = 'button';
+  кнопка.textContent = п.название;
+  кнопка.addEventListener('click', () => {
+    for (const д of полкаПримеров.children) д.removeAttribute('data-выбран');
+    кнопка.setAttribute('data-выбран', '');
+    ввод.value = п.код;
+    обновить();
+  });
+  if (i === 0) кнопка.setAttribute('data-выбран', '');
+  полкаПримеров.append(кнопка);
+});
+
+/*—————————— словарь ——————————*/
+const РАЗДЕЛЫ = [
+  { имена: КЛЮЧЕВЫЕ_СЛОВА, префикс: '', вид: 'слово' },
+  { имена: АТРИБУТЫ, префикс: '@', вид: 'атрибут' },
+  { имена: ДИРЕКТИВЫ, префикс: '#', вид: 'атрибут' },
+  { имена: МОДУЛИ, префикс: '', вид: 'тип' },
+];
+
+function нарисоватьСловарь(фильтр) {
+  const ф = (фильтр || '').trim().toLowerCase();
+  const куда = $('словарь');
+  куда.textContent = '';
+  let сколько = 0;
+  for (const раздел of РАЗДЕЛЫ) {
+    for (const [рус, англ] of Object.entries(раздел.имена)) {
+      const имя = раздел.префикс + рус;
+      const свифт = раздел.префикс + англ;
+      if (ф && !имя.toLowerCase().includes(ф) && !свифт.toLowerCase().includes(ф)) continue;
+      сколько++;
+      const строка = document.createElement('div');
+      строка.className = 'пара';
+      строка.dataset.раздел = раздел.вид;
+      строка.innerHTML = '<span class="рус"></span><span class="нить"></span><span class="англ"></span>';
+      строка.firstChild.textContent = имя;
+      строка.lastChild.textContent = свифт;
+      куда.append(строка);
+    }
+  }
+  $('счётчикСлов').textContent = сколько + ' из ' + всегоСлов;
+}
+
+const всегоСлов = РАЗДЕЛЫ.reduce((с, р) => с + Object.keys(р.имена).length, 0);
+$('поиск').addEventListener('input', (е) => нарисоватьСловарь(е.target.value));
+
+/*—————————— запуск ——————————*/
+ввод.value = ПРИМЕРЫ[0].код;
+обновить();
+связатьПрокрутку();
+нарисоватьСловарь('');
+</script>

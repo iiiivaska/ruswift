@@ -1,0 +1,25 @@
+.кэш/
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
+*.abi.json
+lib*.a
+.DS_Store
+node_modules/
+
+# сгенерированное встраиванием
+встраивание/пакет/Sources/
+встраивание/пакет/.build/
+
+# --- added by GitHub bot 2026-10-28 (secrets never in repo) ---
+.env
+.env.*
+!.env.example
+.secrets/
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.claude/
+*.bak_*
